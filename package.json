@@ -2,10 +2,7 @@
   "name": "car-shop",
   "private": true,
   "scripts": {
-    "dev": "concurrently \"npm run dev --prefix server\" \"npm run dev --prefix client\"",
+    "dev": "node scripts/dev.js",
     "build": "npm run build --prefix client"
-  },
-  "devDependencies": {
-    "concurrently": "^9.2.1"
   }
 }
