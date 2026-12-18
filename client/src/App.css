@@ -1,7 +1,5 @@
-@import url("https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap");
-
 :root {
-  font-family: "DM Sans", sans-serif;
+  font-family: "Segoe UI", system-ui, sans-serif;
   color: #141d38;
   background: #f5f6f8;
   font-synthesis: none;
@@ -17,33 +15,44 @@ button, a { -webkit-tap-highlight-color: transparent; }
 
 .app-wrapper { min-height: 100vh; display: flex; flex-direction: column; }
 .main-content { flex: 1; }
-.navbar { height: 82px; display: flex; align-items: center; justify-content: space-between; gap: 22px; max-width: 1320px; width: calc(100% - 64px); margin: 0 auto; }
-.brand-logo { font-family: Manrope, sans-serif; font-size: 25px; font-weight: 800; letter-spacing: -1.5px; }
-.brand-logo span { color: #f1bd23; }
-.nav-links { display: flex; gap: 26px; color: #6d7487; font-size: 14px; }
+.navbar { height: 68px; display: flex; align-items: center; justify-content: space-between; gap: 22px; max-width: 1320px; width: calc(100% - 64px); margin: 0 auto; }
+.brand-logo { display: inline-flex; flex: 0 0 auto; align-items: center; }
+.brand-logo-image { display: block; width: auto; height: 54px; }
+.footer .brand-logo-image { height: 78px; }
+.nav-links { display: flex; flex: 1; justify-content: center; gap: clamp(32px, 4.5vw, 56px); color: #6d7487; font-size: 14px; }
 .nav-links a.active, .nav-links a:hover { color: #1452df; }
-.nav-account { font-weight: 700; font-size: 13px; white-space: nowrap; }
-.nav-account:hover { color: #1452df; }
+.nav-account { display: inline-flex; align-items: center; justify-content: center; min-height: 38px; padding: 0 16px; border-radius: 6px; background: #1452df; color: white; font-weight: 700; font-size: 14px; white-space: nowrap; transition: background-color .18s ease; }
+.nav-account:hover { background: #0f43bd; color: white; }
+.nav-auth-actions { display: flex; align-items: center; gap: 10px; white-space: nowrap; }
+.nav-register { display: inline-flex; align-items: center; justify-content: center; min-height: 38px; padding: 0 14px; border: 1px solid #1452df; border-radius: 6px; color: #1452df; font-size: 13px; font-weight: 700; transition: background-color .18s ease, color .18s ease; }
+.nav-register:hover { background: #eef2ff; color: #0f43bd; }
 
-.home-hero { position: relative; display: grid; grid-template-columns: 48% 52%; min-height: 620px; background: #154ee0; color: white; overflow: hidden; }
-.hero-copy { z-index: 1; padding: 82px 20px 34px max(50px, calc((100vw - 1200px) / 2)); }
+.home-hero { position: relative; display: grid; grid-template-columns: 48% 52%; min-height: 490px; background: #154ee0; color: white; overflow: hidden; }
+.hero-copy { z-index: 1; padding: 56px 20px 24px max(50px, calc((100vw - 1200px) / 2)); }
 .label { color: #efbd26; font-size: 10px; font-weight: 700; letter-spacing: 2px; margin: 0 0 22px; }
-.hero-copy h1, .catalog-title h1, .contact-intro h1 { font-family: Manrope, sans-serif; font-size: clamp(48px, 6vw, 79px); line-height: 1.02; letter-spacing: -5px; margin: 0; font-weight: 700; }
+.hero-copy h1, .catalog-title h1, .contact-intro h1 { font-family: "Segoe UI", system-ui, sans-serif; font-size: clamp(48px, 6vw, 79px); line-height: 1.02; letter-spacing: -5px; margin: 0; font-weight: 700; }
+.hero-copy h1 { font-size: clamp(42px, 4.1vw, 60px); letter-spacing: -3px; }
 .hero-copy h1 span, .catalog-title h1 span { color: #f4c630; }
-.hero-description { max-width: 380px; color: #d7e1ff; line-height: 1.7; margin: 25px 0 31px; font-size: 15px; }
+.hero-description { max-width: 380px; color: #d7e1ff; line-height: 1.6; margin: 18px 0 22px; font-size: 15px; }
 .button { min-height: 54px; display: inline-flex; align-items: center; justify-content: space-between; gap: 35px; padding: 0 19px; border: 0; font-weight: 700; }
 .button span { font-size: 19px; }
 .button-yellow { background: #f1c52c; color: #141d38; }
-.hero-note { display: flex; gap: 15px; align-items: center; margin-top: 77px; font-size: 11px; color: #d7e1ff; }
+.hero-note { display: flex; gap: 15px; align-items: center; margin-top: 36px; font-size: 11px; color: #d7e1ff; }
 .hero-note strong { color: #f4c630; letter-spacing: 1px; }
-.hero-picture { position: relative; min-height: 620px; }
+.hero-picture { position: relative; min-height: 490px; }
 .hero-picture img { width: 100%; height: 100%; position: absolute; inset: 0; object-fit: cover; object-position: center; }
 .hero-picture:before { content: ""; z-index: 1; position: absolute; inset: 0 auto 0 0; width: 30%; background: linear-gradient(90deg, #154ee0, transparent); }
+.hero-carousel-controls { position: absolute; z-index: 2; right: 28px; bottom: 25px; display: flex; align-items: center; gap: 12px; }
+.hero-carousel-controls > button { display: grid; place-items: center; width: 40px; height: 40px; border: 1px solid #ffffff99; border-radius: 50%; background: #141d3866; color: white; font-size: 19px; cursor: pointer; }
+.hero-carousel-controls > button:hover { background: #1452df; }
+.hero-carousel-dots { display: flex; align-items: center; gap: 8px; }
+.hero-carousel-dots button { width: 9px; height: 9px; padding: 0; border: 0; border-radius: 50%; background: #ffffff99; cursor: pointer; }
+.hero-carousel-dots button.active { width: 23px; border-radius: 8px; background: #f4c630; }
 
 .home-stock, .catalog-page { max-width: 1200px; margin: 0 auto; padding: 100px 0; }
 .section-head { display: flex; align-items: end; justify-content: space-between; margin-bottom: 30px; }
 .section-head .label, .catalog-title .label { color: #1452df; }
-.section-head h2 { font: 700 38px Manrope, sans-serif; letter-spacing: -1.5px; margin: 0; }
+.section-head h2 { font: 700 38px "Segoe UI", system-ui, sans-serif; letter-spacing: -1.5px; margin: 0; }
 .text-link { font-size: 13px; font-weight: 700; border-bottom: 1px solid #1452df; padding-bottom: 7px; color: #1452df; }
 .text-link span { margin-left: 14px; }
 .home-cars { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; }
@@ -52,7 +61,7 @@ button, a { -webkit-tap-highlight-color: transparent; }
 .home-car-photo img { width: 100%; height: 100%; object-fit: cover; display: block; }
 .home-car-info { padding: 18px 20px 17px; }
 .home-car small { color: #7c8496; font-size: 11px; text-transform: uppercase; letter-spacing: 1px; }
-.home-car h3 { margin: 8px 0 17px; font: 700 19px Manrope, sans-serif; }
+.home-car h3 { margin: 8px 0 17px; font: 700 19px "Segoe UI", system-ui, sans-serif; }
 .home-car-bottom { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
 .home-car strong { color: #1452df; font-size: 16px; }
 .home-car-bottom > span { color: #81899a; font-size: 11px; }
@@ -64,7 +73,7 @@ button, a { -webkit-tap-highlight-color: transparent; }
 .promise-grid article { border-top: 1px solid #b9c3d6; padding-top: 20px; }
 .promise-grid article > span { color: #1452df; font-size: 11px; font-weight: 700; }
 .promise-grid h3 { font: 700 21px Manrope, sans-serif; margin: 22px 0 10px; }
-.promise-grid p { max-width: 270px; color: #727b8f; font-size: 13px; line-height: 1.6; margin: 0; }
+.promise-grid p { max-width: 270px; color: #727b8f; font-size: 15px; line-height: 1.6; margin: 0; }
 
 .catalog-page { padding-top: 72px; }
 .catalog-title { display: flex; justify-content: space-between; align-items: end; margin-bottom: 38px; }
@@ -89,7 +98,7 @@ button, a { -webkit-tap-highlight-color: transparent; }
 .catalog-photo > span { position: absolute; top: 13px; left: 13px; padding: 7px 10px; color: #141d38; background: #f1c52c; font-size: 11px; font-weight: 700; }
 .catalog-card-info { padding: 17px 18px 16px; }
 .catalog-card-info > p { color: #1452df; font-size: 10px; font-weight: 700; letter-spacing: 1px; text-transform: uppercase; margin: 0 0 7px; }
-.catalog-card-info .catalog-summary { display: -webkit-box; min-height: 38px; margin: -7px 0 14px; overflow: hidden; color: #778094; font-size: 12px; font-weight: 400; letter-spacing: 0; line-height: 1.55; text-transform: none; -webkit-box-orient: vertical; -webkit-line-clamp: 2; }
+.catalog-card-info .catalog-summary { display: -webkit-box; min-height: 44px; margin: -7px 0 14px; overflow: hidden; color: #778094; font-size: 14px; font-weight: 400; letter-spacing: 0; line-height: 1.55; text-transform: none; -webkit-box-orient: vertical; -webkit-line-clamp: 2; }
 .catalog-card-info h2 { font: 700 19px Manrope, sans-serif; margin: 0 0 15px; }
 .car-details { display: flex; flex-wrap: wrap; gap: 7px 11px; border-top: 1px solid #edf0f4; padding-top: 12px; color: #778094; font-size: 10px; }
 .catalog-card-bottom { display: flex; align-items: center; justify-content: space-between; gap: 10px; border-top: 1px solid #edf0f4; padding: 13px 18px 16px; }
@@ -106,6 +115,14 @@ button, a { -webkit-tap-highlight-color: transparent; }
 .contact-intro > p:not(.label) { max-width: 390px; color: #737c8f; line-height: 1.7; margin: 25px 0; }
 .contact-intro > a { display: block; font: 700 24px Manrope, sans-serif; }
 .contact-intro > small { display: block; color: #838b9c; margin-top: 8px; }
+.contact-details { display: grid; gap: 12px; max-width: 390px; margin-top: 26px; }
+.contact-details p { display: grid; gap: 5px; margin: 0; font-size: 13px; }
+.contact-details strong { color: #141d38; }
+.contact-details span, .contact-details a { color: #59647a; }
+.contact-map-placeholder { display: grid; place-content: center; gap: 8px; min-height: 190px; max-width: 430px; margin-top: 22px; padding: 20px; border: 1px dashed #b9c4d7; background: repeating-linear-gradient(135deg, #f8f9fc, #f8f9fc 10px, #f2f4f8 10px, #f2f4f8 20px); color: #59647a; text-align: center; }
+.contact-map-placeholder span { font-size: 14px; font-weight: 700; }
+.contact-map-placeholder small { font-size: 11px; line-height: 1.5; }
+.contact-map-embed { display: block; width: min(100%, 430px); height: 220px; margin-top: 22px; border: 0; }
 .contact-form { background: white; padding: 34px; }
 .contact-form h2 { font: 700 25px Manrope, sans-serif; margin: 0 0 24px; }
 .contact-form label { display: block; font-size: 12px; font-weight: 700; margin-bottom: 17px; }
@@ -151,6 +168,8 @@ button, a { -webkit-tap-highlight-color: transparent; }
 .account-card h1 span { color: #1452df; }
 .account-card label { display: block; margin: 17px 0; font-size: 12px; font-weight: 700; }
 .account-card input { display: block; width: 100%; margin-top: 8px; padding: 13px; border: 1px solid #dfe3eb; background: #fafbfc; outline-color: #1452df; }
+.account-card .rules-consent { display: flex; align-items: center; gap: 9px; font-weight: 500; line-height: 1.5; }
+.account-card .rules-consent input { flex: 0 0 auto; width: 17px; height: 17px; margin: 0; padding: 0; }
 .account-card .button { width: 100%; margin-top: 7px; }
 .account-switch { display: block; margin: 18px auto 0; border: 0; background: none; color: #1452df; font-size: 12px; cursor: pointer; }
 .account-email { color: #1452df; font-weight: 700; }
@@ -233,6 +252,12 @@ button, a { -webkit-tap-highlight-color: transparent; }
 .car-details-copy h1 { margin: 0 0 18px; font: 700 48px/1.1 Manrope, sans-serif; letter-spacing: -2px; }
 .car-details-price { display: block; font-size: 25px; }
 .car-description { margin: 22px 0; color: #737c8f; line-height: 1.7; white-space: pre-wrap; }
+.car-order-form { max-width: 430px; margin-top: 22px; }
+.car-order-form label { display: block; margin-bottom: 14px; color: #525c72; font-size: 12px; font-weight: 700; line-height: 1.5; }
+.car-order-form input { display: block; width: 100%; min-height: 48px; margin-top: 8px; padding: 0 13px; border: 1px solid #dfe3eb; background: white; outline-color: #1452df; }
+.car-order-form .button { width: 100%; }
+.car-order-form .error-message { margin-top: 12px; }
+.order-success { padding: 13px 15px; border: 1px solid #ccebd9; background: #f0fbf4; color: #17653a; line-height: 1.5; }
 .sold-label { display: inline-flex; padding: 15px 20px; background: #eef1f7; font-weight: 700; }
 .car-specifications { padding-top: 30px; border-top: 1px solid #dfe3eb; }
 .car-specifications .label { color: #1452df; }
@@ -255,6 +280,28 @@ button, a { -webkit-tap-highlight-color: transparent; }
 .purchase-history { min-width: 0; }
 .purchase-history .section-head { margin: 8px 0 20px; }
 .purchase-history .section-head h2 { margin: 0; font: 700 26px Manrope, sans-serif; }
+.account-orders { display: grid; gap: 9px; margin-bottom: 26px; }
+.account-order { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 15px; border: 1px solid #e8ecf3; background: white; }
+.account-order strong, .account-order small { display: block; }
+.account-order p { margin: 6px 0 0; color: #778094; font-size: 12px; }
+.account-order small { margin-top: 5px; color: #778094; font-size: 11px; line-height: 1.45; }
+.account-order-actions, .order-admin-actions { display: flex; align-items: center; flex-wrap: wrap; justify-content: flex-end; gap: 9px; }
+.order-status { display: inline-flex; align-items: center; min-height: 29px; padding: 0 10px; border-radius: 20px; background: #eef2ff; color: #1452df; font-size: 11px; font-weight: 700; white-space: nowrap; }
+.order-status-confirmed { background: #e8f7ed; color: #237342; }
+.order-status-cancelled { background: #fff0ef; color: #a63b34; }
+.order-filter { display: grid; gap: 6px; color: #525c72; font-size: 11px; font-weight: 700; }
+.order-filter select { min-width: 150px; min-height: 40px; padding: 0 10px; border: 1px solid #dfe3eb; background: white; color: #141d38; }
+.order-admin-item { align-items: flex-start; }
+.order-action-buttons { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 7px; }
+.order-cancel-button { background: #fff0ef; color: #a63b34; }
+.order-cancel-form { display: grid; gap: 7px; width: min(100%, 300px); }
+.order-cancel-form label { font-size: 11px; font-weight: 700; }
+.order-cancel-form textarea { display: block; width: 100%; margin-top: 5px; padding: 9px; border: 1px solid #dfe3eb; background: #fafbfc; resize: vertical; }
+.car-admin-actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 6px; }
+.category-add-form { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: end; gap: 10px; margin-bottom: 12px; padding: 14px; background: white; }
+.category-add-form label { display: grid; gap: 7px; color: #525c72; font-size: 11px; font-weight: 700; }
+.category-add-form input, .category-edit-row input { min-width: 0; min-height: 40px; padding: 0 11px; border: 1px solid #dfe3eb; background: #fafbfc; color: #141d38; }
+.category-edit-row { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; align-items: center; gap: 7px; padding: 10px; background: white; }
 .purchase-card { display: grid; grid-template-columns: 190px minmax(0, 1fr); gap: 20px; margin-bottom: 16px; padding: 17px; background: white; }
 .purchase-card > img { width: 100%; height: 150px; object-fit: cover; }
 .purchase-info h3 { margin: 0 0 8px; font: 700 18px Manrope, sans-serif; }
@@ -279,7 +326,7 @@ button, a { -webkit-tap-highlight-color: transparent; }
 
 @media (max-width: 900px) {
   .navbar { width: calc(100% - 36px); }
-  .nav-links { gap: 16px; }
+  .nav-links { gap: 24px; }
   .catalog-advanced-filters { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   .admin-layout { grid-template-columns: minmax(240px, 300px) minmax(0, 1fr); gap: 18px; }
   .admin-page { padding: 55px 24px 80px; }
@@ -288,10 +335,13 @@ button, a { -webkit-tap-highlight-color: transparent; }
   .account-profile { grid-template-columns: 1fr; }
   .account-profile .account-card { max-width: none; }
   .home-hero { min-height: auto; grid-template-columns: 1fr; }
-  .hero-copy { padding: 62px 36px 36px; }
-  .hero-picture { min-height: 350px; }
+  .hero-copy { padding: 48px 36px 28px; }
+  .hero-copy h1 { font-size: 52px; }
+  .hero-picture { min-height: 320px; }
   .hero-picture:before { display: none; }
-  .hero-note { margin-top: 45px; }
+  .hero-carousel-controls { right: 17px; bottom: 17px; gap: 8px; }
+  .hero-carousel-controls > button { width: 36px; height: 36px; }
+  .hero-note { margin-top: 30px; }
   .home-stock, .catalog-page { padding: 70px 26px; }
   .catalog-grid { grid-template-columns: repeat(2, 1fr); }
   .contact-page { padding: 65px 26px; gap: 35px; }
@@ -299,12 +349,18 @@ button, a { -webkit-tap-highlight-color: transparent; }
 
 @media (max-width: 600px) {
   .navbar { height: auto; min-height: 70px; flex-wrap: wrap; padding-top: 12px; }
-  .brand-logo { font-size: 21px; }
-  .nav-links { order: 3; width: 100%; justify-content: center; gap: 13px; padding-bottom: 12px; font-size: 10px; }
-  .nav-account { font-size: 11px; }
-  .hero-copy { padding: 49px 22px 28px; }
-  .hero-copy h1, .contact-intro h1 { font-size: 51px; letter-spacing: -3px; }
-  .hero-picture { min-height: 260px; }
+  .brand-logo-image { height: 48px; }
+  .footer .brand-logo-image { height: 68px; }
+  .nav-links { order: 3; flex: 0 0 100%; width: 100%; flex-wrap: wrap; justify-content: center; column-gap: 17px; row-gap: 8px; padding-bottom: 12px; font-size: 11px; }
+  .nav-auth-actions { gap: 6px; }
+  .nav-account, .nav-register { min-height: 38px; padding: 0 10px; font-size: 12px; }
+  .hero-copy { padding: 40px 22px 25px; }
+  .hero-copy h1 { font-size: 42px; letter-spacing: -2px; }
+  .contact-intro h1 { font-size: 44px; letter-spacing: -3px; }
+  .hero-picture { min-height: 240px; }
+  .hero-carousel-controls { right: 12px; bottom: 12px; }
+  .hero-carousel-controls > button { width: 32px; height: 32px; font-size: 16px; }
+  .hero-carousel-dots { gap: 6px; }
   .home-stock, .catalog-page { padding: 58px 18px; }
   .section-head h2 { font-size: 29px; }
   .home-cars, .catalog-grid, .promise-grid { grid-template-columns: 1fr; }
@@ -344,6 +400,15 @@ button, a { -webkit-tap-highlight-color: transparent; }
   .specification-grid { grid-template-columns: repeat(2, 1fr); }
   .purchase-card { grid-template-columns: 1fr; }
   .purchase-card > img { height: 190px; }
+  .account-order, .order-admin-item { align-items: flex-start; flex-direction: column; }
+  .account-order-actions, .order-admin-actions { justify-content: flex-start; width: 100%; }
+  .order-filter { width: 100%; }
+  .order-filter select { width: 100%; }
+  .order-action-buttons { justify-content: flex-start; }
+  .car-admin-actions { justify-content: flex-start; }
+  .category-edit-row { grid-template-columns: 1fr 1fr; }
+  .category-edit-row input { grid-column: 1 / -1; width: 100%; }
+  .category-add-form { grid-template-columns: 1fr; }
   .footer { padding: 20px; }
   .footer p { max-width: 150px; text-align: right; }
 }

@@ -17,6 +17,7 @@ router.get("/", async (req, res) => {
   const bodyType = req.query.bodyType ?? "";
   const fuel = req.query.fuel ?? "";
   const transmission = req.query.transmission ?? "";
+  const sort = req.query.sort ?? "newest";
 
   if (
     typeof rawPage !== "string" || !/^\d+$/.test(rawPage) ||
@@ -53,6 +54,7 @@ router.get("/", async (req, res) => {
     (minPrice !== null && maxPrice !== null && minPrice > maxPrice) ||
     (minYear !== null && maxYear !== null && minYear > maxYear) ||
     (condition !== "" && condition !== "new" && condition !== "used") ||
+    (typeof sort !== "string" || !["newest", "year_desc", "name_asc", "price_asc", "price_desc"].includes(sort)) ||
     typeof bodyType !== "string" || bodyType.length > 40 ||
     typeof fuel !== "string" || fuel.length > 50 ||
     typeof transmission !== "string" || transmission.length > 50
@@ -96,9 +98,13 @@ router.get("/", async (req, res) => {
     const total = Number(countResult.count);
     const totalPages = Math.ceil(total / limit);
     const page = Math.min(requestedPage, Math.max(totalPages, 1));
-    const cars = await filteredCars()
-      .select("cars.*", "brands.name as brand_name")
-      .orderBy("cars.year", "desc")
+    const carsQuery = filteredCars().select("cars.*", "brands.name as brand_name");
+    if (sort === "year_desc") carsQuery.orderBy("cars.year", "desc");
+    if (sort === "name_asc") carsQuery.orderBy("brands.name", "asc").orderBy("cars.name", "asc");
+    if (sort === "price_asc") carsQuery.orderBy("cars.price", "asc");
+    if (sort === "price_desc") carsQuery.orderBy("cars.price", "desc");
+    if (sort === "newest") carsQuery.orderBy("cars.created_at", "desc");
+    const cars = await carsQuery
       .orderBy("cars.id", "desc")
       .limit(limit)
       .offset((page - 1) * limit);

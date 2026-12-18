@@ -4,6 +4,7 @@ import { api } from "../api/axios";
 
 const PHONE_MASK = "+7 (___) ___-__-__";
 const RUSSIAN_PHONE_FORMAT = /^\+7 \([3489]\d{2}\) \d{3}-\d{2}-\d{2}$/;
+const YANDEX_MAP_EMBED_URL = "https://yandex.ru/map-widget/v1/?um=constructor%3Aa6773a803257896de96c140a14235c5cd19d11532120d80ebed93e4884a72316&amp;source=constructor";
 
 function formatPhone(digits) {
   let digitIndex = 0;
@@ -107,6 +108,24 @@ export default function Contacts() {
         <p>Оставьте контакты — менеджер ответит на вопросы и поможет с выбором.</p>
         <a href="tel:+78005553535">8 800 555-35-35</a>
         <small>Ежедневно, 09:00 — 21:00</small>
+        <div className="contact-details">
+          <p><strong>Адрес</strong><span>г. Владимир, Большая Московская улица, д. 45</span></p>
+          <p><strong>Email</strong><a href="mailto:info@motive-auto.ru">info@motive-auto.ru</a></p>
+        </div>
+        {YANDEX_MAP_EMBED_URL ? (
+          <iframe
+            className="contact-map-embed"
+            src={YANDEX_MAP_EMBED_URL}
+            title="Карта автосалона MOTIVE во Владимире"
+            loading="lazy"
+            referrerPolicy="no-referrer-when-downgrade"
+          />
+        ) : (
+          <div className="contact-map-placeholder" aria-label="Место для карты автосалона">
+          <span>Владимир</span>
+          <small>Большая Московская улица, 45</small>
+          </div>
+        )}
       </div>
       <form className="contact-form" onSubmit={submit}>
         <p className="label">ЗАЯВКА В MOTIVE</p>

@@ -4,16 +4,8 @@ const { randomBytes, scrypt: scryptCallback, timingSafeEqual } = require("node:c
 const scrypt = promisify(scryptCallback);
 
 function getPasswordValidationError(password) {
-  if (typeof password !== "string" || password.length < 12 || password.length > 128) {
-    return "Пароль должен содержать от 12 до 128 символов";
-  }
-  if (
-    !/\p{Ll}/u.test(password) ||
-    !/\p{Lu}/u.test(password) ||
-    !/\p{N}/u.test(password) ||
-    !/[^\p{L}\p{N}]/u.test(password)
-  ) {
-    return "Добавьте в пароль заглавную и строчную букву, цифру и специальный символ";
+  if (typeof password !== "string" || password.length < 6 || password.length > 128) {
+    return "Пароль должен содержать от 6 до 128 символов";
   }
   return null;
 }

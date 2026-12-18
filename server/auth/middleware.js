@@ -21,7 +21,7 @@ async function requireAuth(req, res, next) {
     const tokenHash = createHash("sha256").update(token).digest("hex");
     const session = await db("sessions")
       .join("users", "sessions.user_id", "users.id")
-      .select("users.id", "users.name", "users.email", "users.role")
+      .select("users.id", "users.name", "users.surname", "users.patronymic", "users.login", "users.email", "users.role")
       .where("sessions.token_hash", tokenHash)
       .andWhere("sessions.expires_at", ">", db.fn.now())
       .first();
@@ -46,7 +46,7 @@ async function optionalAuth(req, res, next) {
     const tokenHash = createHash("sha256").update(token).digest("hex");
     const session = await db("sessions")
       .join("users", "sessions.user_id", "users.id")
-      .select("users.id", "users.name", "users.email", "users.role")
+      .select("users.id", "users.name", "users.surname", "users.patronymic", "users.login", "users.email", "users.role")
       .where("sessions.token_hash", tokenHash)
       .andWhere("sessions.expires_at", ">", db.fn.now())
       .first();

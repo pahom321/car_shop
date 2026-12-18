@@ -32,6 +32,7 @@ export default function Catalog() {
   const [bodyType, setBodyType] = useState("");
   const [fuel, setFuel] = useState("");
   const [transmission, setTransmission] = useState("");
+  const [sort, setSort] = useState("newest");
   const [page, setPage] = useState(1);
   const [total, setTotal] = useState(0);
   const [totalPages, setTotalPages] = useState(0);
@@ -66,7 +67,8 @@ export default function Catalog() {
         ...(condition ? { condition } : {}),
         ...(bodyType ? { bodyType } : {}),
         ...(fuel ? { fuel } : {}),
-        ...(transmission ? { transmission } : {})
+        ...(transmission ? { transmission } : {}),
+        sort
       },
       signal: controller.signal
     })
@@ -87,9 +89,9 @@ export default function Catalog() {
       });
 
     return () => controller.abort();
-  }, [search, brand, minPrice, maxPrice, minYear, maxYear, condition, bodyType, fuel, transmission, page]);
+  }, [search, brand, minPrice, maxPrice, minYear, maxYear, condition, bodyType, fuel, transmission, sort, page]);
 
-  const hasFilters = Boolean(search.trim() || brand || minPrice || maxPrice || minYear || maxYear || condition || bodyType || fuel || transmission);
+  const hasFilters = Boolean(search.trim() || brand || minPrice || maxPrice || minYear || maxYear || condition || bodyType || fuel || transmission || sort !== "newest");
   function resetFilters() {
     setSearch("");
     setBrand("");
@@ -101,6 +103,7 @@ export default function Catalog() {
     setBodyType("");
     setFuel("");
     setTransmission("");
+    setSort("newest");
     setPage(1);
   }
 
@@ -123,6 +126,13 @@ export default function Catalog() {
         <datalist id="catalog-brands">
           {brands.map((item) => <option value={item.name} key={item.id} />)}
         </datalist>
+        <select aria-label="Сортировка автомобилей" value={sort} onChange={(event) => { setSort(event.target.value); setPage(1); }}>
+          <option value="newest">Сначала новые</option>
+          <option value="year_desc">По году выпуска</option>
+          <option value="name_asc">По названию</option>
+          <option value="price_asc">Сначала дешевле</option>
+          <option value="price_desc">Сначала дороже</option>
+        </select>
         <span>{total} автомобилей</span>
       </div>
       <div className="catalog-advanced-filters">

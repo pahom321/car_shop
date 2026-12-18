@@ -25,7 +25,7 @@ exports.seed = async (knex) => {
 
     const passwordHash = await hashPassword(password);
     await knex("users")
-      .insert({ name: "Администратор", email, password_hash: passwordHash, role: "admin" })
+      .insert({ name: "Администратор", login: "admin", email, password_hash: passwordHash, role: "admin" })
       .onConflict("email")
       .merge({ password_hash: passwordHash, role: "admin" });
     console.log(`Создан/обновлён аккаунт администратора: ${email}`);
@@ -34,6 +34,10 @@ exports.seed = async (knex) => {
   }
 
   for (const car of cars) {
+    await knex("vehicle_categories")
+      .insert({ name: car.body_type })
+      .onConflict("name")
+      .ignore();
     const [brand] = await knex("brands")
       .insert({ name: car.brand })
       .onConflict("name")

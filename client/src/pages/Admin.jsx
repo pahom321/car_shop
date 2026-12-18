@@ -15,15 +15,14 @@ const ADMIN_PURCHASES_PER_PAGE = 6;
 const ADMIN_QUEUE_PAGE_SIZE = 6;
 const SALE_CAR_RESULTS_LIMIT = 6;
 const vehicleOptions = {
-  body_type: ["Седан", "Хэтчбек", "Лифтбек", "Универсал", "Купе", "Кабриолет", "Кроссовер", "Внедорожник", "Минивэн", "Пикап"],
   fuel: ["Бензин", "Дизель", "Гибрид", "Электро", "Газ", "Водород"],
   transmission: ["Автомат", "Механика", "Робот", "Вариатор"],
   drive_type: ["Передний", "Задний", "Полный"],
   color: ["Белый", "Черный", "Серый", "Серебристый", "Синий", "Красный", "Коричневый", "Зеленый", "Бежевый", "Желтый"]
 };
 
-function ChoiceField({ label, name, options, value, onChange }) {
-  const isCustom = !options.includes(value);
+function ChoiceField({ label, name, options, value, onChange, allowCustom = true }) {
+  const isCustom = allowCustom && !options.includes(value);
   return (
     <div className="admin-choice-field">
       <label htmlFor={`car-${name}`}>{label}</label>
@@ -33,7 +32,7 @@ function ChoiceField({ label, name, options, value, onChange }) {
         onChange={(event) => onChange(name, event.target.value === "__custom" ? "" : event.target.value)}
       >
         {options.map((option) => <option value={option} key={option}>{option}</option>)}
-        <option value="__custom">Другое…</option>
+        {allowCustom && <option value="__custom">Другое…</option>}
       </select>
       {isCustom && (
         <input
@@ -51,10 +50,15 @@ function ChoiceField({ label, name, options, value, onChange }) {
 
 export default function Admin() {
   const [cars, setCars] = useState([]);
+  const [categories, setCategories] = useState([]);
+  const [categoryPage, setCategoryPage] = useState(1);
+  const [categoryName, setCategoryName] = useState("");
   const [requests, setRequests] = useState([]);
+  const [orders, setOrders] = useState([]);
   const [purchases, setPurchases] = useState([]);
   const [reviews, setReviews] = useState([]);
   const [form, setForm] = useState(emptyCar);
+  const [editingCarId, setEditingCarId] = useState(null);
   const [saleForm, setSaleForm] = useState({ email: "", car_id: "" });
   const [carSearch, setCarSearch] = useState("");
   const [carPage, setCarPage] = useState(1);
@@ -65,6 +69,10 @@ export default function Admin() {
   const [reviewPage, setReviewPage] = useState(1);
   const [requestSearch, setRequestSearch] = useState("");
   const [requestPage, setRequestPage] = useState(1);
+  const [orderStatusFilter, setOrderStatusFilter] = useState("all");
+  const [orderPage, setOrderPage] = useState(1);
+  const [cancellingOrderId, setCancellingOrderId] = useState(null);
+  const [cancellationReason, setCancellationReason] = useState("");
   const [verifiedEmail, setVerifiedEmail] = useState("");
   const [verificationMessage, setVerificationMessage] = useState(null);
   const [imageMode, setImageMode] = useState("url");
@@ -75,14 +83,18 @@ export default function Admin() {
   const [verifying, setVerifying] = useState(false);
 
   async function loadDashboard() {
-    const [carsResponse, requestsResponse, purchasesResponse, reviewsResponse] = await Promise.all([
+    const [carsResponse, categoriesResponse, requestsResponse, ordersResponse, purchasesResponse, reviewsResponse] = await Promise.all([
       api.get("/admin/cars"),
+      api.get("/admin/categories"),
       api.get("/admin/requests"),
+      api.get("/admin/orders"),
       api.get("/admin/purchases"),
       api.get("/admin/reviews")
     ]);
     setCars(carsResponse.data);
+    setCategories(categoriesResponse.data);
     setRequests(requestsResponse.data);
+    setOrders(ordersResponse.data);
     setPurchases(purchasesResponse.data);
     setReviews(reviewsResponse.data);
   }
@@ -99,10 +111,12 @@ export default function Admin() {
     setError("");
     setMessage("");
     try {
-      await api.post("/admin/cars", form);
+      if (editingCarId) await api.put(`/admin/cars/${editingCarId}`, form);
+      else await api.post("/admin/cars", form);
       setForm(emptyCar);
+      setEditingCarId(null);
       setImageMode("url");
-      setMessage("Автомобиль добавлен в каталог.");
+      setMessage(editingCarId ? "Изменения автомобиля сохранены." : "Автомобиль добавлен в каталог.");
       await loadDashboard();
     } catch (requestError) {
       setError(requestError.response?.data?.error || "Не удалось добавить автомобиль.");
@@ -121,6 +135,76 @@ export default function Admin() {
     }
   }
 
+  function editCar(car) {
+    setError("");
+    setMessage("");
+    setEditingCarId(car.id);
+    setForm({
+      brand_name: car.brand_name,
+      name: car.name,
+      price: String(car.price),
+      year: String(car.year),
+      mileage: String(car.mileage),
+      is_new: car.is_new,
+      fuel: car.fuel,
+      transmission: car.transmission,
+      image_url: car.image_url || "",
+      description: car.description || "",
+      body_type: car.body_type,
+      engine_volume: String(car.engine_volume),
+      engine_power: String(car.engine_power),
+      drive_type: car.drive_type,
+      color: car.color,
+      owners_count: String(car.owners_count)
+    });
+    setImageMode(car.image_url?.startsWith("/uploads/") ? "file" : "url");
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  }
+
+  async function saveCategory(event) {
+    event.preventDefault();
+    setError("");
+    try {
+      await api.post("/admin/categories", { name: categoryName });
+      setCategoryName("");
+      setCategoryPage(1);
+      await loadDashboard();
+    } catch (requestError) {
+      setError(requestError.response?.data?.error || "Не удалось добавить тип кузова.");
+    }
+  }
+
+  async function updateCategory(category) {
+    setError("");
+    try {
+      await api.patch(`/admin/categories/${category.id}`, { name: category.name });
+      await loadDashboard();
+    } catch (requestError) {
+      setError(requestError.response?.data?.error || "Не удалось изменить тип кузова.");
+    }
+  }
+
+  async function deleteCategory(category) {
+    setError("");
+    try {
+      await api.delete(`/admin/categories/${category.id}`);
+      await loadDashboard();
+    } catch (requestError) {
+      setError(requestError.response?.data?.error || "Не удалось удалить тип кузова.");
+    }
+  }
+
+  async function deleteCar(car) {
+    if (!window.confirm(`Удалить ${car.brand_name} ${car.name} из каталога?`)) return;
+    setError("");
+    try {
+      await api.delete(`/admin/cars/${car.id}`);
+      await loadDashboard();
+    } catch (requestError) {
+      setError(requestError.response?.data?.error || "Не удалось удалить автомобиль.");
+    }
+  }
+
   async function updateRequestStatus(id, status) {
     setError("");
     try {
@@ -128,6 +212,18 @@ export default function Admin() {
       setRequests((current) => current.map((request) => request.id === id ? { ...request, status } : request));
     } catch (requestError) {
       setError(requestError.response?.data?.error || "Не удалось обновить заявку.");
+    }
+  }
+
+  async function updateOrderStatus(order, status, reason = "") {
+    setError("");
+    try {
+      await api.patch(`/admin/orders/${order.id}`, { status, reason });
+      setCancellingOrderId(null);
+      setCancellationReason("");
+      await loadDashboard();
+    } catch (requestError) {
+      setError(requestError.response?.data?.error || "Не удалось обновить заявку на покупку.");
     }
   }
 
@@ -243,6 +339,12 @@ export default function Admin() {
   }
 
   const availableCars = cars.filter((car) => car.is_available);
+  const categoryTotalPages = Math.ceil(categories.length / ADMIN_QUEUE_PAGE_SIZE);
+  const safeCategoryPage = Math.min(categoryPage, Math.max(categoryTotalPages, 1));
+  const visibleCategories = categories.slice(
+    (safeCategoryPage - 1) * ADMIN_QUEUE_PAGE_SIZE,
+    safeCategoryPage * ADMIN_QUEUE_PAGE_SIZE
+  );
   const normalizedCarSearch = carSearch.trim().toLocaleLowerCase("ru-RU");
   const filteredCars = normalizedCarSearch
     ? cars.filter((car) => `${car.brand_name} ${car.name} ${car.year} ${car.body_type}`.toLocaleLowerCase("ru-RU").includes(normalizedCarSearch))
@@ -292,6 +394,15 @@ export default function Admin() {
     (safeRequestPage - 1) * ADMIN_QUEUE_PAGE_SIZE,
     safeRequestPage * ADMIN_QUEUE_PAGE_SIZE
   );
+  const filteredOrders = orderStatusFilter === "all"
+    ? orders
+    : orders.filter((order) => order.status === orderStatusFilter);
+  const orderTotalPages = Math.ceil(filteredOrders.length / ADMIN_QUEUE_PAGE_SIZE);
+  const safeOrderPage = Math.min(orderPage, Math.max(orderTotalPages, 1));
+  const visibleOrders = filteredOrders.slice(
+    (safeOrderPage - 1) * ADMIN_QUEUE_PAGE_SIZE,
+    safeOrderPage * ADMIN_QUEUE_PAGE_SIZE
+  );
 
   return (
     <section className="admin-page">
@@ -300,6 +411,7 @@ export default function Admin() {
         <div className="admin-stats">
           <span><strong>{availableCars.length}</strong> в наличии</span>
           <span><strong>{requests.filter((request) => request.status === "new").length}</strong> новых заявок</span>
+          <span><strong>{orders.filter((order) => order.status === "new").length}</strong> заявок на покупку</span>
           <span><strong>{reviews.length}</strong> отзывов на проверке</span>
         </div>
       </div>
@@ -307,7 +419,7 @@ export default function Admin() {
       <div className="admin-layout">
         <form className="contact-form admin-form" onSubmit={addCar}>
           <p className="label">КАТАЛОГ</p>
-          <h2>Добавить автомобиль</h2>
+          <h2>{editingCarId ? "Редактировать автомобиль" : "Добавить автомобиль"}</h2>
           <label>Марка<input required name="brand_name" maxLength="100" value={form.brand_name} onChange={updateField} /></label>
           <label>Модель<input required name="name" maxLength="150" value={form.name} onChange={updateField} /></label>
           <div className="admin-form-row">
@@ -338,7 +450,7 @@ export default function Admin() {
               <label>Владельцев<input required type="number" min="1" max="50" step="1" name="owners_count" value={form.owners_count} onChange={updateField} /></label>
             </div>}
           <div className="admin-form-row">
-            <ChoiceField label="Тип кузова" name="body_type" options={vehicleOptions.body_type} value={form.body_type} onChange={updateCarValue} />
+            <ChoiceField label="Тип кузова" name="body_type" options={categories.map((category) => category.name)} value={form.body_type} onChange={updateCarValue} allowCustom={false} />
             <label>Объём двигателя, л<input required type="number" min="0.1" max="20" step="0.1" name="engine_volume" value={form.engine_volume} onChange={updateField} /></label>
           </div>
           <div className="admin-form-row">
@@ -361,7 +473,8 @@ export default function Admin() {
             </label>}
           {form.image_url && <img className="admin-image-preview" src={imageUrl(form.image_url)} alt="Предпросмотр фото автомобиля" />}
           <label>Описание<textarea rows="3" name="description" value={form.description} onChange={updateField} /></label>
-          <button className="button button-blue" disabled={busy || uploading}>{busy ? "Добавляем..." : "Добавить в каталог"} <span>↗</span></button>
+          <button className="button button-blue" disabled={busy || uploading}>{busy ? "Сохраняем..." : editingCarId ? "Сохранить изменения" : "Добавить в каталог"} <span>↗</span></button>
+          {editingCarId && <button className="admin-action" type="button" onClick={() => { setEditingCarId(null); setForm(emptyCar); setImageMode("url"); }}>Отменить редактирование</button>}
           {message && <p className="form-message" role="status">{message}</p>}
         </form>
         <div className="admin-content">
@@ -392,11 +505,17 @@ export default function Admin() {
                           <strong>{car.brand_name} {car.name}</strong>
                           <small>{Number(car.price).toLocaleString("ru-RU")} ₽ · {car.year} · {car.is_new ? "Новый" : `${Number(car.mileage).toLocaleString("ru-RU")} км`} · {car.body_type}</small>
                         </div>
-                        {car.is_sold
-                          ? <span className="sold-label">Продан</span>
-                          : <button className="admin-action" type="button" onClick={() => toggleAvailability(car)}>
-                            {car.is_available ? "Снять с публикации" : "Опубликовать"}
-                          </button>}
+                        {car.is_sold ? <span className="sold-label">Продан</span> : car.is_reserved ? (
+                          <span className="order-status">Зарезервирован</span>
+                        ) : (
+                          <div className="car-admin-actions">
+                            <button className="admin-action" type="button" onClick={() => editCar(car)}>Изменить</button>
+                            <button className="admin-action" type="button" onClick={() => toggleAvailability(car)}>
+                              {car.is_available ? "Снять с публикации" : "Опубликовать"}
+                            </button>
+                            <button className="admin-action order-cancel-button" type="button" onClick={() => deleteCar(car)}>Удалить</button>
+                          </div>
+                        )}
                       </article>
                     ))}
                   </div>
@@ -408,6 +527,112 @@ export default function Admin() {
                     </nav>
                   )}
                 </>
+            )}
+          </section>
+          <section className="admin-section">
+            <div className="section-head">
+              <div><p className="label">СПРАВОЧНИК</p><h2>Типы кузова</h2></div>
+              <span className="admin-list-count">{categories.length} категорий</span>
+            </div>
+            <form className="category-add-form" onSubmit={saveCategory}>
+              <label>Новый тип кузова
+                <input required minLength="2" maxLength="40" value={categoryName} onChange={(event) => setCategoryName(event.target.value)} />
+              </label>
+              <button className="admin-action" type="submit">Добавить</button>
+            </form>
+            <div className="admin-list">
+              {visibleCategories.map((category) => (
+                <form className="category-edit-row" key={category.id} onSubmit={(event) => {
+                  event.preventDefault();
+                  updateCategory(category);
+                }}>
+                  <input
+                    required
+                    minLength="2"
+                    maxLength="40"
+                    aria-label={`Название типа кузова ${category.name}`}
+                    value={category.name}
+                    onChange={(event) => setCategories((current) => current.map((item) => item.id === category.id
+                      ? { ...item, name: event.target.value }
+                      : item))}
+                  />
+                  <button className="admin-action" type="submit">Сохранить</button>
+                  <button className="admin-action order-cancel-button" type="button" onClick={() => deleteCategory(category)}>Удалить</button>
+                </form>
+              ))}
+            </div>
+            {categoryTotalPages > 1 && (
+              <nav className="catalog-pagination admin-list-pagination" aria-label="Страницы типов кузова">
+                <button type="button" disabled={safeCategoryPage <= 1} onClick={() => setCategoryPage(safeCategoryPage - 1)}>← Назад</button>
+                <span className="admin-page-summary">Страница {safeCategoryPage} из {categoryTotalPages}</span>
+                <button type="button" disabled={safeCategoryPage >= categoryTotalPages} onClick={() => setCategoryPage(safeCategoryPage + 1)}>Дальше →</button>
+              </nav>
+            )}
+          </section>
+          <section className="admin-section">
+            <div className="section-head">
+              <div><p className="label">ПОКУПКА АВТОМОБИЛЕЙ</p><h2>Заявки покупателей</h2></div>
+              <label className="order-filter">Статус
+                <select value={orderStatusFilter} onChange={(event) => {
+                  setOrderStatusFilter(event.target.value);
+                  setOrderPage(1);
+                }}>
+                  <option value="all">Все</option>
+                  <option value="new">Новые</option>
+                  <option value="confirmed">Подтверждённые</option>
+                  <option value="cancelled">Отменённые</option>
+                </select>
+              </label>
+            </div>
+            {filteredOrders.length === 0 ? <p className="empty-note">Заявок с таким статусом пока нет.</p> : (
+              <>
+                <div className="admin-list">
+                  {visibleOrders.map((order) => (
+                    <article className="admin-list-item order-admin-item" key={order.id}>
+                      <div>
+                        <strong>{order.customer_name} · {order.email}</strong>
+                        <small>{order.brand_name} {order.car_name} · {order.car_year} · {Number(order.purchase_price).toLocaleString("ru-RU")} ₽</small>
+                        <small>Создана {new Date(order.created_at).toLocaleString("ru-RU")}</small>
+                        {order.cancellation_reason && <small>Причина отмены: {order.cancellation_reason}</small>}
+                      </div>
+                      <div className="order-admin-actions">
+                        <span className={`order-status order-status-${order.status}`}>
+                          {{ new: "Новая", confirmed: "Подтверждена", cancelled: "Отменена" }[order.status] || order.status}
+                        </span>
+                        {order.status === "new" && (
+                          cancellingOrderId === order.id ? (
+                            <form className="order-cancel-form" onSubmit={(event) => {
+                              event.preventDefault();
+                              updateOrderStatus(order, "cancelled", cancellationReason);
+                            }}>
+                              <label>Причина отмены
+                                <textarea required minLength="5" maxLength="500" rows="2" value={cancellationReason} onChange={(event) => setCancellationReason(event.target.value)} />
+                              </label>
+                              <button className="admin-action" type="submit">Подтвердить отмену</button>
+                              <button className="admin-action" type="button" onClick={() => { setCancellingOrderId(null); setCancellationReason(""); }}>Назад</button>
+                            </form>
+                          ) : (
+                            <div className="order-action-buttons">
+                              <button className="admin-action" type="button" onClick={() => updateOrderStatus(order, "confirmed")}>Подтвердить продажу</button>
+                              <button className="admin-action order-cancel-button" type="button" onClick={() => {
+                                setCancellingOrderId(order.id);
+                                setCancellationReason("");
+                              }}>Отменить с причиной</button>
+                            </div>
+                          )
+                        )}
+                      </div>
+                    </article>
+                  ))}
+                </div>
+                {orderTotalPages > 1 && (
+                  <nav className="catalog-pagination admin-list-pagination" aria-label="Страницы заявок покупателей">
+                    <button type="button" disabled={safeOrderPage <= 1} onClick={() => setOrderPage(safeOrderPage - 1)}>← Назад</button>
+                    <span className="admin-page-summary">Страница {safeOrderPage} из {orderTotalPages}</span>
+                    <button type="button" disabled={safeOrderPage >= orderTotalPages} onClick={() => setOrderPage(safeOrderPage + 1)}>Дальше →</button>
+                  </nav>
+                )}
+              </>
             )}
           </section>
           <section className="admin-section">

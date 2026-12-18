@@ -6,7 +6,9 @@ export default function Navbar() {
 
   return (
     <header className="navbar">
-      <NavLink className="brand-logo" to="/">MOTIVE<span>.</span></NavLink>
+      <NavLink className="brand-logo" to="/" aria-label="Motive — главная">
+        <img className="brand-logo-image" src="/images/logo.svg" alt="" />
+      </NavLink>
       <nav className="nav-links">
         <NavLink to="/">Главная</NavLink>
         <NavLink to="/catalog">Автомобили</NavLink>
@@ -14,7 +16,14 @@ export default function Navbar() {
         <NavLink to="/contacts">Контакты</NavLink>
         {user?.role === "admin" && <NavLink to="/admin">Админ-панель</NavLink>}
       </nav>
-      <NavLink className="nav-account" to="/account">{user ? user.name : "Войти"}</NavLink>
+      {user ? (
+        <NavLink className="nav-account" to="/account">{user.name}</NavLink>
+      ) : (
+        <div className="nav-auth-actions">
+          <NavLink className="nav-account" to="/account">Войти</NavLink>
+          <NavLink className="nav-register" to="/account?mode=register">Регистрация</NavLink>
+        </div>
+      )}
     </header>
   );
 }

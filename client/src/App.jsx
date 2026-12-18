@@ -33,7 +33,9 @@ export default function App() {
             </Routes>
           </main>
           <footer className="footer">
-            <a className="brand-logo" href="/">MOTIVE<span>.</span></a>
+            <a className="brand-logo" href="/" aria-label="Motive — главная">
+              <img className="brand-logo-image" src="/images/logo.svg" alt="" />
+            </a>
             <p>Автомобили, которые подходят вам.</p>
           </footer>
         </div>
